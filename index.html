@@ -1905,7 +1905,7 @@ function pond(){const cv=$('#pond');if(!cv)return;let gl,p;try{gl=cv.getContext(
   /* cada gota tem o seu lugar até se apagar; se houver muitas, as mais velhas esbatem-se devagar */
   const drop=(x,y,t,A)=>{let k=0;while(k<ND&&d[k*4+3])k++;if(k===ND)return;const u=(x-.5)*cv.width/cv.height,v=.5-y-(cv.width<cv.height?.41:.37),m=2.1/Math.max(-v,.02);if(v>-.03)return;d.set([u*m,1.05*m-3.4,t,A],k*4);dy[k]=0};
   const age=dt=>{const a=[];for(let k=0;k<ND;k++){const o=k*4;if(!d[o+3])continue;if(dy[k])d[o+3]=Math.max(0,d[o+3]-dy[k]*dt);if(T-d[o+2]>=6)d[o+3]=0;if(d[o+3]&&!dy[k])a.push(k)}a.sort((x,y)=>d[x*4+2]-d[y*4+2]);while(a.length>14){const k=a.shift();dy[k]=d[k*4+3]/1.1}};
-  size();drop(.62,.5,T-1.6,.3);const at=(e,A)=>{const r=cv.getBoundingClientRect();drop((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,T,A);if(still){T+=1.2;paint()}};
+  size();const at=(e,A)=>{const r=cv.getBoundingClientRect();drop((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,T,A);if(still){T+=1.2;paint()}};
   const host=cv.parentNode;host.addEventListener('click',e=>{if(!e.target.closest('a'))at(e,.3)});
   new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);paint();if(still){new ResizeObserver(paint).observe(cv);return}
   const run=ts=>{if(!cv.isConnected){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();return}if(vis&&!document.hidden){const dt=last?ts-last:16;const e=dt>400?.016:dt/1e3;T+=e;age(e);if(dt>24&&dt<400){if(++slow>30){slow=0;q=Math.max(q*.85,.85/(devicePixelRatio||1))}}else slow=Math.max(0,slow-1);paint()}last=ts;requestAnimationFrame(run)};requestAnimationFrame(run)}
