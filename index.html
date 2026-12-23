@@ -1638,11 +1638,15 @@ F.acopl={h:270,cap:'Mistura os dois modos e vê o movimento de cada massa.',anim
   D.col(C.y).rect(A-q,y-q,2*q,2*q,1).col(C.b).rect(B-q,y-q,2*q,2*q,1).col(C.bg).tx('1',A,y,'center',15,1).tx('2',B,y,'center',15,1);
   const h=H*.022*Math.min(1,4.6/(p.a+p.b||1)),g=(f,m,c,n)=>{D.col(C.grid,1).ln(0,m,W,m);wave(D,0,W,m,x=>h*f(t+(x-W)/38)*1.15,c);D.tx(n,6,m-38,'left',12)};g(x1,150,C.y,'x₁(t)');g(x2,226,C.b,'x₂(t)')},
  out:p=>`ω₂/ω₁ = √(1 + 2k_c/k) = <b>${nf(sq(1+2*p.q))}</b> · em t = 0: x₁ = a₁ + a₂ = <b>${nf(p.a+p.b)}</b>, x₂ = a₁ − a₂ = <b>${nf(p.a-p.b)}</b>`};
-F.absorv={h:240,cap:'Amplitude da máquina com e sem absorvedor (dados do problema 3).',ctl:[S('on','Absorvedor',[[1,'ligado'],[0,'desligado']],1),R('O','Ω da força (rad/s)',10,32,.2,24)],
+F.absorv={h:260,cap:'Amplitude da máquina com e sem absorvedor (dados do problema 3). O modelo não tem atrito: nas frequências próprias a amplitude cresce sem limite (∞), por isso nenhum eixo consegue mostrar o topo. Numa máquina real, o atrito limita os picos.',ctl:[S('on','Absorvedor',[[1,'ligado'],[0,'desligado']],1),R('O','Ω da força (rad/s)',10,32,.2,24)],
  X(O,on){if(!on)return 12/(3200-8*O*O);const a=3200+288-8*O*O,b=288-.5*O*O;return 12*b/(a*b-288*288)},
- draw(D,W,H,p){const b=H-24,s=(W-40)/22,X=O=>34+(O-10)*s,Y=O=>b-Math.min(b+60,abs(this.X(O,p.on))*1e3*4.5);D.col(C.grid,1).ln(34,8,34,b,W,b);D.col(C.mut,1,[4,4]).ln(X(24),10,X(24),b).tx('24',X(24),H-10,'center',12).tx('|X₁|',16,14,'center',12);
-  D.col(p.on?C.y:C.r,2.5);D.fn(34,W-4,x=>Y(10+(x-34)/s),1);D.col(C.ink).dot(X(p.O),Math.max(9,Y(p.O)),6)},
- out(p){const x=this.X(p.O,p.on)*1e3;return`A máquina oscila com <b>${abs(x)<.01?'0':nf(abs(x))} mm</b>. ${p.on?(abs(p.O-24)<.05?'Está parada: a mola auxiliar anula a força.':'Os dois picos são as frequências próprias, 18,6 e 25,8 rad/s.'):'Pico em √(K/M) = 20,0 rad/s.'}`}};
+ polos:on=>on?[sq((4048-sq(1640704))/8),sq((4048+sq(1640704))/8)]:[20],
+ draw(D,W,H,p){const b=H-24,top=30,s=(W-40)/22,X=O=>34+(O-10)*s,v=O=>abs(this.X(O,p.on))*1e3*4.5,Y=O=>b-Math.min(b+60,v(O)),c=p.on?C.y:C.r,P=this.polos(p.on),g=D.g;D.col(C.grid,1).ln(34,top-12,34,b,W,b);
+  D.col(C.mut,1,[4,4]).ln(X(24),top,X(24),b).tx('24',X(24),H-10,'center',12);D.tx('|X₁|',16,top-6,'center',12);
+  for(const q of P)D.col(c,1,[2,5]).ln(X(q),top-6,X(q),b).tx('∞',X(q),12,'center',18,1).tx(q.toFixed(1).replace('.',','),X(q),H-10,'center',12);
+  g.save();g.beginPath();g.rect(0,top-8,W,H);g.clip();D.col(c,2.5);const e=[10,...P,32];for(let i=0;i<e.length-1;i++)D.fn(Math.max(34,X(e[i])+.3),Math.min(W-4,X(e[i+1])-.3),x=>Y(10+(x-34)/s),.5);g.restore();
+  const x=X(p.O);if(v(p.O)<=b-top)D.col(C.ink).dot(x,Y(p.O),6);else{const l=x<W/2;D.col(C.ink,2.5).arr(x,top+26,x,top-4,9).tx('fora da escala',x+(l?-10:10),top+20,l?'right':'left',12)}},
+ out(p){const x=this.X(p.O,p.on)*1e3,P=this.polos(p.on),n=P.find(q=>abs(q-p.O)<.11);if(n)return`Ressonância: sem atrito, a amplitude tende para <b>∞</b>. ${p.on?'As frequências próprias são 18,6 e 25,8 rad/s.':'√(K/M) = 20,0 rad/s.'}`;return`A máquina oscila com <b>${abs(x)<.01?'0':nf(abs(x))} mm</b>. ${p.on?(abs(p.O-24)<.05?'Está parada: a mola auxiliar anula a força.':'Em 18,6 e 25,8 rad/s, as frequências próprias, tende para ∞.'):'Em √(K/M) = 20,0 rad/s tende para ∞.'}`}};
 F.onda={h:240,cap:'Muda a frequência: v fica igual e é o λ que se ajusta.',anim:1,ctl:[R('A','Amplitude A (mm)',.5,2.5,.1,2),R('f','Frequência f (Hz)',10,80,5,40),R('v','Velocidade do meio v (m/s)',8,24,1,16),S('d','Sentido',[[1,'+x'],[-1,'−x']],1)],
  draw(D,W,H,p,t){const s=(W-10)/1,l=p.v/p.f,k=TAU/l,w=TAU*p.f,T=t/60,m=H*.47,a=H*.13*p.A;D.col(C.grid,1).ln(0,m,W,m);for(let i=1;i<=10;i++)D.ln(5+i*s/10,m-3,5+i*s/10,m+3);
   const f=x=>a*cos(k*(x-5)/s-p.d*w*T);wave(D,5,W-5,m,f,C.y,3);const x=W*.4;D.col(C.r,1,[3,4]).ln(x,m-a,x,m+a).dot(x,m-f(x),7);
